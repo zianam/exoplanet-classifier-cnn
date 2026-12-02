@@ -8,7 +8,7 @@ PROCESSED_DIR = DATA_DIR / "processed"
 CATALOG_COLUMNS = ["kepid", "tce_plnt_num", "tce_period", "tce_time0bk",
                    "tce_duration", "av_training_set"]
 CATALOG_FILE = "dr24_TCE.csv"
-PROCESSED_FILE = "dr24_TCE_with_labels"
+PROCESSED_FILE = "dr24_TCE_with_labels.csv"
 LABEL_MAP = {"PC": 1, "AFP": 0, "NTP": 0} 
 RAW_LIGHT_CURVE_DIR = RAW_DIR / "light_curves"
 FOLDED_LIGHT_CURVE_DIR = PROCESSED_DIR / "folded_light_curves"

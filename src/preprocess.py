@@ -104,22 +104,22 @@ def fold_tce(row, force_process=False):
 
 def preprocess_catalog():
     tce_data = pd.read_csv(PROCESSED_DIR / PROCESSED_FILE)
-    tce_data = tce_data.iloc[50:100]
+    tce_data = tce_data.iloc[100:200]
     print(f"Starting preprocessing for {len(tce_data)} TCEs...")
 
     successful = 0
     failed = 0
 
-    for index, row in tce_data.iterrows():
+    for i, (_, row) in enumerate(tce_data.iterrows(), start=1):
         try:
             _,_, output_path = fold_tce(row)
             successful += 1
 
-            print(f"[{index + 1}/{len(tce_data)}] Processed: {output_path}")
+            print(f"[{i}/{len(tce_data)}] Processed: {output_path}")
 
         except Exception as e:
             failed += 1
-            print(f"[{index + 1}/{len(tce_data)}] Failed KIC {row['kepid']}: {e}")
+            print(f"[{i}/{len(tce_data)}] Failed KIC {row['kepid']}: {e}")
 
     print("\nPreprocessing complete!")
     print(f"Successful: {successful}")
