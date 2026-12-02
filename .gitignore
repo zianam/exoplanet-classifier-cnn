@@ -222,3 +222,5 @@ dr24_TCE_with_labels
 dr24_TCE_with_labels
 data/processed/folded_light_curves/
 data/raw/light_curves/
+data/processed/dataset.npz
+
