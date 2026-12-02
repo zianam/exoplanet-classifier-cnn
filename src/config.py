@@ -22,3 +22,6 @@ MASK_WIDTH_FACTOR = 1.5        # our choice: mask 1.5x the duration when flatten
 RANDOM_SEED = 42
 LIGHT_CURVE_MISSION="Kepler"
 LIGHT_CURVE_CADENCE = "long"
+
+#building the processed array for training
+DATASET_FILE = "dataset.npz"
