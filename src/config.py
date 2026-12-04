@@ -25,3 +25,7 @@ LIGHT_CURVE_CADENCE = "long"
 
 #building the processed array for training
 DATASET_FILE = "dataset.npz"
+
+SPLIT_FILE = "split.npz"
+MODEL_FILE = "exoplanet_cnn.keras"
+HISTORY_FILE = "history.npz"
