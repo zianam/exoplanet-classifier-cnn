@@ -5,6 +5,10 @@ from src.config import PROCESSED_DIR, DATASET_FILE, SPLIT_FILE, RANDOM_SEED
 
 
 def split_by_star(y, groups, seed=RANDOM_SEED):
+    """70/20/10 train/val/test split, grouped by star and stratified by label.
+
+    Fold 0 is test (10%), folds 1-2 are val (20%), folds 3-9 are train (70%).
+    """
     sgkf = StratifiedGroupKFold(n_splits=10, shuffle=True, random_state=seed)
     fold = np.empty(len(y), dtype=int)
     for k, (_, idx) in enumerate(sgkf.split(np.zeros(len(y)), y, groups)):

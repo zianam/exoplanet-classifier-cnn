@@ -226,3 +226,4 @@ data/processed/dataset.npz
 views.npz
 views_check.png
 split.npz
+data/processed/
