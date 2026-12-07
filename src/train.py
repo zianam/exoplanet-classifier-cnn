@@ -20,6 +20,7 @@ def load_data():
     return G, L, d["label"]
 
 
+# scaled down version of astronet's cnn columns and approach
 def tower(x, filters_list, kernel=5, pool=5, stride=2):
     for f in filters_list:
         x = layers.Conv1D(f, kernel, padding="same", activation="relu")(x)
@@ -52,14 +53,15 @@ def build_model():
     return model
 
 def make_train_dataset(G, L, y, sample_weight, batch_size, seed):
-    """Training data where each sample's views are randomly reversed in time."""
+    # training data where each sample's views are randomly reversed in time
     ds = tf.data.Dataset.from_tensor_slices(
         ({"global": G, "local": L}, y, sample_weight)
     )
     ds = ds.shuffle(len(y), seed=seed, reshuffle_each_iteration=True)
 
+    # same random time reversal as astronet's dataset_ops.py
     def flip(x, label, w):
-        # One coin flip per sample, applied to both views together
+        # one coin flip per sample thats applied to both views together
         do_flip = tf.random.uniform([]) < 0.5
         g = tf.cond(do_flip, lambda: tf.reverse(x["global"], axis=[0]), lambda: x["global"])
         l = tf.cond(do_flip, lambda: tf.reverse(x["local"], axis=[0]), lambda: x["local"])
@@ -73,11 +75,12 @@ def main():
 
     G, L, y = load_data()
     s = np.load(PROCESSED_DIR / SPLIT_FILE)
-    train_i, val_i = s["train"], s["val"]   # test indices are never used here
+    train_i, val_i = s["train"], s["val"]
 
     classes = np.unique(y[train_i])
     weights = compute_class_weight("balanced", classes=classes, y=y[train_i])
     class_weight = dict(zip(classes.tolist(), weights))
+
     # tf.data pipelines take per-sample weights instead of class_weight
     sample_weight = np.array([class_weight[int(c)] for c in y[train_i]], dtype="float32")
 
@@ -89,7 +92,7 @@ def main():
 
     history = model.fit(
         train_ds,
-        validation_data=([G[val_i], L[val_i]], y[val_i]),   # val is never flipped
+        validation_data=([G[val_i], L[val_i]], y[val_i]),
         epochs=EPOCHS,
         callbacks=[tf.keras.callbacks.EarlyStopping(
             monitor="val_auc_pr", mode="max", patience=10,

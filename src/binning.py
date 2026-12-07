@@ -1,15 +1,16 @@
 import numpy as np
 from src.config import GLOBAL_BINS, LOCAL_BINS, LOCAL_NUM_DURATIONS
 
-LOCAL_BIN_WIDTH_FACTOR = 0.16   # bin width as a fraction of duration (from the reference code)
+# we adapted the binning method from shallue & vanderburg's astronet code, astronet/data/preprocess.py
+
+LOCAL_BIN_WIDTH_FACTOR = 0.16
 
 
 def bin_view(time, flux, num_bins, bin_width, t_min, t_max, normalize=True):
-    """Median-bin a folded light curve into num_bins values over [t_min, t_max]."""
+    # Median-bin a folded light curve into num_bins values over [t_min, t_max]
     if t_max <= t_min:
         raise ValueError("t_max must be greater than t_min")
 
-    # Drop NaNs and make sure time is sorted (searchsorted requires it)
     good = np.isfinite(time) & np.isfinite(flux)
     time, flux = time[good], flux[good]
     order = np.argsort(time)
@@ -30,12 +31,12 @@ def bin_view(time, flux, num_bins, bin_width, t_min, t_max, normalize=True):
         if count[i] > 0:
             view[i] = np.median(flux[start:end])
 
-    # Empty bins fall back to the median of all flux (as in the reference code)
+    # empty bins fall back to the median of all flux also like Shallue and Vanderburg
     view[count == 0] = np.median(flux)
 
     if normalize:
-        view -= np.median(view)          # baseline -> 0
-        scale = np.abs(view.min())       # deepest point -> -1
+        view -= np.median(view)
+        scale = np.abs(view.min())
         if scale > 0:
             view /= scale
 

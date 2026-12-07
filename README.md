@@ -16,7 +16,7 @@ Evaluated on a held-out test set of 1,560 TCEs, 386 of them planets, split by st
 | 1D CNN (global + local views) | 0.983 | 0.925 | 0.838 | 0.951 |
 
 Precision and recall at threshold 0.5. CNN minus catalog w/ features
-random forest AUC-PR is 0.024, 95% CI [-0.009, 0.059] from a bootstrap over stars.
+random forest AUC-PR is 0.025, 95% CI [-0.009, 0.059] from a bootstrap over stars.
 
 
 ## Setup
@@ -29,7 +29,7 @@ pip install -r requirements.txt
 
 ## Reproducing
 
-Run every command from the repo root with the virtual environment active.
+Run every command from the repo root with the virtual environment active
 
 1. `python -m src.download_catalogue_input` downloads the DR24 TCE catalog to `data/raw/`
 2. `python -m src.labels` builds `data/processed/dr24_TCE_with_labels.csv`
@@ -41,9 +41,9 @@ Run every command from the repo root with the virtual environment active.
 8. `python -m src.baseline_rf` tunes and tests the random forest baseline, saves the model and test predictions
 
 Expected after step 2: 15,737 labeled TCEs (3,600 PC, 9,596 AFP, 2,541 NTP),
-i.e. 3,600 with `label` = 1 and 12,137 with `label` = 0.
+i.e. 3,600 with `label` = 1 and 12,137 with `label` = 0
 
-All 15,737 TCEs from 9,865 stars were preprocessed.
+All 15,737 TCEs from 9,865 stars were preprocessed
 
 ### Preprocessing
 
@@ -60,8 +60,8 @@ Each TCE is processed independently, even when several TCEs share a star:
 ### Views and model
 
 - Global view: 2,001 bins over the full period. Local view: 201 bins over
-  ±4 transit durations. Median-binned, empty bins filled with the median,
-  then median-centered and scaled so the minimum is -1.
+  ±4 transit durations. Median-binned, empty bins filled with the median
+  of all the folded flux, then median-centered and scaled so the minimum is -1.
 - Two Conv1D towers (global: 4 blocks, local: 2 blocks), concatenated into
   dense layers with dropout and a sigmoid output.
 - Class-weighted binary cross-entropy, Adam with learning rate 1e-4, early stopping on
@@ -73,7 +73,7 @@ Each TCE is processed independently, even when several TCEs share a star:
 
 70/20/10 train/val/test (11,014 / 3,163 / 1,560 TCEs), stratified by label and
 grouped by `kepid` so no star appears in more than one set. Both models use the
-same split, and the test set is only used after training and tuning.
+same split, and the test set is only used after training and tuning
 
 ## Layout
 
@@ -85,12 +85,12 @@ src/
   preprocess.py        download, flatten and fold light curves
   binning.py           global and local view binning
   build_dataset.py     build dataset.npz from the folded curves
-  split.py         grouped 70/20/10 split
-  train.py          model definition and training
+  split.py             grouped 70/20/10 split
+  train.py             model definition and training
   features.py          hand-made features for the random forest
   baseline_rf.py       random forest baseline
 notebook/
-  01-08                data checks, preprocessing, CNN training and evaluation
+  01-08                data checks, preprocessing, CNN training and evaluation (07 deleted for redundancy)
   09                   checks on the hand-made features
   10                   random forest vs CNN comparison on the test set
 data/                  not committed
@@ -104,9 +104,17 @@ hours, so divide by 24 before using it with times in days.
 ## Deviations from the paper
 
 - Light curves fetched with lightkurve, and flattening uses lightkurve's
-  `flatten` with transits masked, not the paper's BIC-selected spline.
-- Smaller network than the paper's.
-- Train/val/test split grouped by star, the paper's split differs.
-- Binned arrays saved as `.npz`, and TensorFlow 2 / Keras instead of TensorFlow 1.
-- No automated hyperparameter search for the CNN, the paper used Google Vizier.
-- No ensembling, one model instead of the paper's ten.
+  `flatten` with transits masked, not the paper's BIC-selected spline
+- Smaller network than the paper's
+- Train/val/test split grouped by star, the paper's split differs
+- Binned arrays saved as `.npz`, and TensorFlow 2 / Keras instead of TensorFlow 1
+- No automated hyperparameter search for the CNN, the paper used Google Vizier
+- No ensembling, one model instead of the paper's ten
+
+## Credits
+
+Binning in `src/binning.py` and CNN general design, time-reversal augmentation in
+`src/train.py` are adapted from Shallue & Vanderburg's open source AstroNet,
+https://github.com/google-research/exoplanet-ml (Copyright 2018 The Exoplanet
+ML Authors, Apache 2.0), with modifications.
+Shallue & Vanderburg (2018), "Identifying Exoplanets with Deep Learning."

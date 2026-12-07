@@ -14,7 +14,7 @@ from src.config import (
 
 
 def build_dataset():
-    # Index the labels by (kepid, tce_plnt_num) so each lookup is one line
+    # index labels by kepid and tce_plnt_num so each lookup is one line
     label_table = pd.read_csv(PROCESSED_DIR / PROCESSED_FILE)
     label_lookup = label_table.set_index(["kepid", "tce_plnt_num"])["label"]
 
@@ -34,7 +34,7 @@ def build_dataset():
             local_view_array = local_view(time, flux, data["period_days"], data["duration_days"])
             label = label_lookup[(data["kepid"], data["tce_plnt_num"])]
             
-            # Append together, after nothing can fail, so rows stay aligned
+            # append together to keep rows aligned
             global_views.append(global_view_array)
             local_views.append(local_view_array)
             labels.append(int(label))

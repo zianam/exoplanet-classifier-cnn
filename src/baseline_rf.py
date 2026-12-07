@@ -13,14 +13,13 @@ from src.config import (
 )
 from src.features import FEATURE_NAMES
 
-# catalog columns, no av_* columns b/c those are the autovetter predictions and leak the label
+# catalog columns, no av_* columns b/c those leak the label
 CATALOG_FEATURES = [
     "tce_period", "tce_duration", "tce_depth", "tce_model_snr", "tce_prad",
     "tce_impact", "tce_ror", "tce_dor", "tce_num_transits", "tce_max_mult_ev",
 ]
 
-# "catalog w/ features" adds our own checks from features.py (local view spread,
-# secondary eclipse depth) and is the main baseline we compare w/ the cnn
+
 FEATURE_SETS = {
     "catalog": CATALOG_FEATURES,
     "catalog w/ features": CATALOG_FEATURES + FEATURE_NAMES,
@@ -37,6 +36,7 @@ PARAM_GRID = {
 def main():
     db = np.load(PROCESSED_DIR / DATASET_FILE)
     y = db["label"]
+
     #line catalog rows up with dataset.npz so split.npz indices work
     keys = pd.DataFrame({"kepid": db["kepid"], "tce_plnt_num": db["tce_plnt_num"]})
     table = pd.read_csv(PROCESSED_DIR / PROCESSED_FILE)
@@ -44,9 +44,10 @@ def main():
 
     assert (rows["label"].values == y).all(), "catalog rows misaligned with dataset.npz"
 
-    # add our features (features.npz is already in dataset.npz order)
+    # add chosen features
     feats = np.load(PROCESSED_DIR / FEATURES_FILE)
     assert (feats["kepid"] == db["kepid"]).all() and (feats["tce_plnt_num"] == db["tce_plnt_num"]).all()
+
     for j, name in enumerate(feats["feature_names"]):
         rows[name] = feats["X"][:, j]
 
@@ -61,6 +62,7 @@ def main():
         best_score = -1
         best_params = None
         model = None
+
         for depth in PARAM_GRID["max_depth"]:
             for max_feat in PARAM_GRID["max_features"]:
                 for leaf in PARAM_GRID["min_samples_leaf"]:
@@ -73,9 +75,11 @@ def main():
                         random_state=RANDOM_SEED,
                         n_jobs=-1,
                     )
+
                     candidate.fit(X[train_i], y[train_i])
                     val_prob = candidate.predict_proba(X[val_i])[:, 1]
                     score = average_precision_score(y[val_i], val_prob)
+
                     if score > best_score:
                         best_score = score
                         best_params = {"max_depth": depth, "max_features": max_feat, "min_samples_leaf": leaf}
