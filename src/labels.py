@@ -3,17 +3,19 @@ import pandas as pd
 from src.config import *
 
 
+# keeps only TCEs with an autovetter training label and adds a 0/1 label column
 def load_labels():
     catalog_path = RAW_DIR / CATALOG_FILE
-    if not catalog_path.exists():
-        raise FileNotFoundError(
-            f"{catalog_path} not found. Run `python -m src.download_catalog` first."
-        )
-    TCE_events = pd.read_csv(catalog_path) 
+
+    TCE_events = pd.read_csv(catalog_path)
+
+    # drop UNK, keep PC/AFP/NTP
     TCE_copy = TCE_events.loc[TCE_events.av_training_set.isin(LABEL_MAP)].copy()
-    print(len(TCE_copy))  
+    print(len(TCE_copy))
+    # PC -> 1, AFP/NTP -> 0
     TCE_copy["label"] = TCE_copy["av_training_set"].map(LABEL_MAP)
     return TCE_copy
+
 # print(TCE_copy.head())
 
 

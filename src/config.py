@@ -18,7 +18,7 @@ FOLDED_LIGHT_CURVE_DIR = PROCESSED_DIR / "folded_light_curves"
 # Preprocessing settings (from Shallue & Vanderburg 2018, except MASK_WIDTH_FACTOR and LIGHT_CURVE_MISSION)
 GLOBAL_BINS = 2001
 LOCAL_BINS = 201
-LOCAL_NUM_DURATIONS = 4        # local view spans +/- 4 transit durations
+LOCAL_NUM_DURATIONS = 4
 GAP_THRESHOLD_DAYS = 0.75
 MASK_WIDTH_FACTOR = 1.5        # our choice: mask 1.5x the duration when flattening
 RANDOM_SEED = 42

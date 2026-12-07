@@ -1,7 +1,7 @@
 import numpy as np
 from src.config import GLOBAL_BINS, LOCAL_BINS, LOCAL_NUM_DURATIONS
 
-# we adapted the binning method from shallue & vanderburg's astronet code, astronet/data/preprocess.py
+# we adapted the binning method from Shallue & vanderburg's astronet code, astronet/data/preprocess.py
 
 LOCAL_BIN_WIDTH_FACTOR = 0.16
 

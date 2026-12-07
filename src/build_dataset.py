@@ -14,7 +14,7 @@ from src.config import (
 
 
 def build_dataset():
-    # index labels by kepid and tce_plnt_num so each lookup is one line
+    # index labels by kepid and tce_plnt_num so each lookup is a line
     label_table = pd.read_csv(PROCESSED_DIR / PROCESSED_FILE)
     label_lookup = label_table.set_index(["kepid", "tce_plnt_num"])["label"]
 
